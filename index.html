@@ -105,11 +105,11 @@ kbd{background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.2);border-bott
 .fm-admin-block{border:1px solid #2a3a9c;border-radius:9px;padding:10px 10px 12px;margin-bottom:10px;background:#0e1750}
 .fm-admin-label{font-size:.68rem;color:var(--gold-2);font-weight:800;letter-spacing:1px;display:block;margin-bottom:6px}
 .fm-admin-question{width:100%;margin-bottom:8px;background:#101c60;border:1px solid #2a3a9c;color:#f4f0e6;border-radius:6px;padding:6px 8px;font-size:.8rem;font-family:'Archivo',sans-serif}
-.fm-admin-players{display:flex;gap:8px}
-.fm-admin-player{flex:1;display:flex;align-items:center;gap:4px}
+.fm-admin-players{display:flex;flex-direction:column;gap:6px}
+.fm-admin-player{display:flex;align-items:center;gap:6px;min-width:0}
 .fm-admin-player span{font-size:.68rem;color:#8fa3ff;font-weight:800;width:16px}
 .fm-admin-ans{flex:1;min-width:0;background:#101c60;border:1px solid #2a3a9c;color:#f4f0e6;border-radius:6px;padding:5px 6px;font-size:.74rem}
-.fm-admin-pts{width:50px;background:#101c60;border:1px solid #2a3a9c;color:var(--gold-1);border-radius:6px;padding:5px 4px;font-size:.74rem;text-align:center}
+.fm-admin-pts{width:64px;background:#101c60;border:1px solid #2a3a9c;color:var(--gold-1);border-radius:6px;padding:5px 4px;font-size:.74rem;text-align:center}
 ::-webkit-scrollbar{width:8px}::-webkit-scrollbar-thumb{background:#2a3a9c;border-radius:8px}
 
 /* =========== FAST MONEY — TV STYLE =========== */
@@ -145,7 +145,7 @@ kbd{background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.2);border-bott
 <div class="stage">
 
   <div class="brand">
-    <span class="small">ANIME HOLICS ORGANIZATION</span>
+    <span class="small">COQUIA FAMILY</span>
     <h1>SURVEY SAYS</h1>
   </div>
 
@@ -219,6 +219,7 @@ kbd{background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.2);border-bott
 
   <div class="control-bar">
     <button class="btn btn-mode" id="modeToggleBtn" onclick="toggleMode()">🎯 Fast Money (M)</button>
+    <button class="btn btn-ghost" id="fsBtn" onclick="toggleFullscreen()"><b>F</b> Full Screen</button>
     <button class="btn btn-ghost" onclick="toggleAdmin()"><b>E</b> Edit Game</button>
     <button class="btn btn-ghost" onclick="resetBoard()"><b>R</b> Reset Round</button>
     <button class="btn btn-ghost" onclick="resetStrikes()">Clear Strikes</button>
@@ -603,9 +604,32 @@ function setMode(m){
 function toggleMode(){ setMode(mode === 'main' ? 'fastmoney' : 'main'); }
 function updateHintText(){
   document.getElementById('hintText').innerHTML = mode === 'main'
-    ? `Press <kbd>Space</kbd> for a strike · <kbd>1</kbd>–<kbd>8</kbd> to flip an answer · <kbd>N</kbd> / <kbd>P</kbd> to change questions · <kbd>R</kbd> to reset the round · <kbd>E</kbd> to open the editor · <kbd>M</kbd> for Fast Money.`
-    : `Click a slot to reveal it · <kbd>T</kbd> Player 1 timer · <kbd>Y</kbd> Player 2 timer · <kbd>D</kbd> duplicate buzzer · <kbd>E</kbd> to type questions, answers &amp; points · <kbd>M</kbd> for the Main Board.`;
+    ? `Press <kbd>Space</kbd> for a strike · <kbd>1</kbd>–<kbd>8</kbd> to flip an answer · <kbd>N</kbd> / <kbd>P</kbd> to change questions · <kbd>R</kbd> to reset the round · <kbd>E</kbd> to open the editor · <kbd>F</kbd> full screen · <kbd>M</kbd> for Fast Money.`
+    : `Click a slot to reveal it · <kbd>T</kbd> Player 1 timer · <kbd>Y</kbd> Player 2 timer · <kbd>D</kbd> duplicate buzzer · <kbd>E</kbd> to type questions, answers &amp; points · <kbd>F</kbd> full screen · <kbd>M</kbd> for the Main Board.`;
 }
+
+/* ---------- FULLSCREEN ---------- */
+function toggleFullscreen(){
+  const doc = document;
+  const isFs = doc.fullscreenElement || doc.webkitFullscreenElement;
+  if(!isFs){
+    const el = doc.documentElement;
+    const req = el.requestFullscreen || el.webkitRequestFullscreen;
+    if(req) req.call(el);
+  }else{
+    const exit = doc.exitFullscreen || doc.webkitExitFullscreen;
+    if(exit) exit.call(doc);
+  }
+}
+function updateFsButton(){
+  const isFs = document.fullscreenElement || document.webkitFullscreenElement;
+  document.getElementById('fsBtn').innerHTML = isFs
+    ? '<b>F</b> Exit Full Screen'
+    : '<b>F</b> Full Screen';
+  fitAll(document); // refit answer text to the new screen size
+}
+document.addEventListener('fullscreenchange', updateFsButton);
+document.addEventListener('webkitfullscreenchange', updateFsButton);
 
 /* ---------- FAST MONEY ---------- */
 function calcFastMoneyTotal(){
@@ -734,6 +758,7 @@ window.addEventListener('keydown', e => {
   const key = e.key.toLowerCase();
   if(key === 'e'){ toggleAdmin(); return; }
   if(key === 'm'){ toggleMode(); return; }
+  if(key === 'f'){ toggleFullscreen(); return; }
   if(mode === 'main'){
     if(e.code === 'Space'){ e.preventDefault(); triggerStrike(); return; }
     if(e.key >= '1' && e.key <= '8'){
